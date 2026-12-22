@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 180" fill="none" aria-hidden="true">
+  <rect width="120" height="180" rx="8" fill="#D9D2C5"/>
+  <path
+    d="M40 70h40v8H40v-8zm0 16h40v8H40v-8zm0 16h28v8H40v-8z"
+    fill="#8A8275"
+  />
+  <text x="60" y="140" text-anchor="middle" fill="#6F675C" font-family="Arial, sans-serif" font-size="12">
+    No cover
+  </text>
+</svg>
