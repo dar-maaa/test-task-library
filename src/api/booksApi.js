@@ -1,25 +1,11 @@
 const SEARCH_URL = 'https://openlibrary.org/search.json';
 const COVER_URL = 'https://covers.openlibrary.org/b/id';
 const SEARCH_FIELDS = 'key,title,author_name,first_publish_year,cover_i';
-const DEFAULT_CACHE_KEY = 'the-library-default-books';
-const REQUEST_GAP_MS = 350;
+const DEFAULT_CACHE_KEY = 'the-library-default-books-v2';
+const DEFAULT_SUBJECT = 'fiction';
 
 const PAGE_SIZE = 10;
 export const MIN_QUERY_LENGTH = 3;
-
-// Default titles from the assignment mockup, shown before the first search
-const DEFAULT_TITLES = [
-  'The Great Gatsby',
-  'Pride and Prejudice',
-  'To Kill a Mockingbird',
-  'Fantastic Mr Fox',
-  'The Hobbit',
-  'Fahrenheit 451',
-  'Brave New World',
-  'The Lord of the Rings',
-  'Jane Eyre',
-  'Wuthering Heights',
-];
 
 function mapBook(doc) {
   const coverId = doc.cover_i ?? null;
@@ -110,17 +96,13 @@ export async function searchBooks(query, signal, limit = PAGE_SIZE) {
 }
 
 export async function fetchDefaultBooks(signal) {
-  const books = [];
-
-  // Load one title at a time so the API is not hit with many parallel requests
-  for (const [index, title] of DEFAULT_TITLES.entries()) {
-    const result = await searchBooks(title, signal, 1);
-    books.push(...result);
-
-    if (index < DEFAULT_TITLES.length - 1) {
-      await wait(REQUEST_GAP_MS, signal);
-    }
-  }
+  // One subject search fills the start catalogue without hardcoded titles
+  const url =
+    `${SEARCH_URL}?subject=${encodeURIComponent(DEFAULT_SUBJECT)}` +
+    `&limit=${PAGE_SIZE}&fields=${SEARCH_FIELDS}`;
+  const data = await fetchSearchJson(url, signal);
+  const docs = Array.isArray(data.docs) ? data.docs : [];
+  const books = docs.map(mapBook);
 
   if (books.length) {
     writeDefaultBooksCache(books);
