@@ -65,7 +65,6 @@ function populateAuthorFilter(books) {
     authorFilterSelect.appendChild(option);
   });
 
-  // Reset to all authors after a new search so the list matches the new results
   authorFilterSelect.value = '';
   authorFilterSelect.disabled = authors.length === 0;
 }
@@ -73,7 +72,6 @@ function populateAuthorFilter(books) {
 function filterByAuthor(books, authorName) {
   if (!authorName) return books;
 
-  // The select stores the exact author name, so a strict match is enough
   return books.filter((book) => book.authors.includes(authorName));
 }
 
@@ -81,7 +79,6 @@ function refreshFavoritesView() {
   renderFavorites(favoritesList, favorites);
   updateFavoritesMeta(favoritesMeta, favorites.length);
 
-  // Keep heart icons on the cards in sync with the favorites list
   if (currentBooks.length) {
     renderFilteredBooks();
   }
@@ -105,7 +102,6 @@ function renderFilteredBooks() {
 }
 
 function startRequest(controller) {
-  // Cancel the previous request if the user types or searches again
   if (activeRequest) {
     activeRequest.abort();
   }
@@ -123,7 +119,6 @@ async function loadDefaultBooks() {
 
   lastRequestedQuery = '';
 
-  // Show the cached catalogue immediately while a fresh request is in flight
   if (cachedBooks.length) {
     if (activeRequest) {
       activeRequest.abort();
@@ -140,7 +135,6 @@ async function loadDefaultBooks() {
   try {
     const books = await fetchDefaultBooks(controller.signal);
 
-    // Ignore this response if a newer search already started
     if (activeRequest !== controller) return;
 
     currentBooks = books;
@@ -192,7 +186,6 @@ async function runSearch(rawQuery, options = {}) {
     return;
   }
 
-  // Open Library rejects queries shorter than 3 characters
   if (query.length < MIN_QUERY_LENGTH) {
     if (activeRequest) {
       activeRequest.abort();
@@ -207,7 +200,6 @@ async function runSearch(rawQuery, options = {}) {
     return;
   }
 
-  // Skip a repeated debounce call for the same query
   if (!force && query === lastRequestedQuery && currentBooks.length) {
     return;
   }
@@ -250,14 +242,12 @@ async function runSearch(rawQuery, options = {}) {
   }
 }
 
-// Search after the user pauses typing
 const debouncedSearch = debounce((value) => {
   runSearch(value);
 }, 450);
 
 searchForm.addEventListener('submit', (event) => {
   event.preventDefault();
-  // Run the search immediately when the Search button is clicked
   debouncedSearch.cancel();
   runSearch(searchInput.value, { force: true });
 });
@@ -265,7 +255,6 @@ searchForm.addEventListener('submit', (event) => {
 searchInput.addEventListener('input', () => {
   const query = searchInput.value.trim();
 
-  // Clearing the field returns to the default catalogue
   if (!query) {
     debouncedSearch.cancel();
     loadDefaultBooks();
@@ -284,7 +273,6 @@ themeToggle.addEventListener('click', () => {
   toggleTheme();
 });
 
-// One listener for all book cards, because they are re-rendered often
 booksGrid.addEventListener('click', (event) => {
   const button = event.target.closest('[data-action="toggle-favorite"]');
   if (!button) return;

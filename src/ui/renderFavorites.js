@@ -1,15 +1,7 @@
+import { escapeHtml } from '../utils/escapeHtml.js';
+
 const NO_COVER_SRC = '/assets/icons/no-cover.svg';
 const HEART_FILLED_SRC = '/assets/icons/heart-filled.svg';
-
-// Escape API text before putting it into innerHTML
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
-}
 
 export function updateFavoritesMeta(metaElement, count) {
   const label = count === 1 ? '1 book saved' : `${count} books saved`;

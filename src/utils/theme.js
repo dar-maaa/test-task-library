@@ -10,7 +10,6 @@ function getSavedTheme() {
 function applyTheme(theme) {
   const nextTheme = theme === THEME_DARK ? THEME_DARK : THEME_LIGHT;
   document.documentElement.setAttribute('data-theme', nextTheme);
-  // Keep the chosen theme after a reload
   localStorage.setItem(STORAGE_KEY, nextTheme);
 }
 

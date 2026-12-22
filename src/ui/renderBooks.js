@@ -1,3 +1,5 @@
+import { escapeHtml } from '../utils/escapeHtml.js';
+
 const NO_COVER_SRC = '/assets/icons/no-cover.svg';
 const HEART_SRC = '/assets/icons/heart.svg';
 const HEART_FILLED_SRC = '/assets/icons/heart-filled.svg';
@@ -5,16 +7,6 @@ const HEART_FILLED_SRC = '/assets/icons/heart-filled.svg';
 function formatAuthors(authors) {
   if (!authors.length) return 'Unknown author';
   return authors.join(', ');
-}
-
-// Escape API text before putting it into innerHTML
-function escapeHtml(value) {
-  return value
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;')
-    .replaceAll("'", '&#39;');
 }
 
 function createBookCard(book, favorited) {
@@ -58,7 +50,6 @@ function createBookCard(book, favorited) {
   `;
 
   const coverImage = card.querySelector('.book-card__cover');
-  // If the cover URL fails, show the placeholder
   coverImage.addEventListener('error', () => {
     coverImage.src = NO_COVER_SRC;
   });

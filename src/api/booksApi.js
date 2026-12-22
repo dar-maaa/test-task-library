@@ -15,7 +15,6 @@ function mapBook(doc) {
     title: doc.title || 'Untitled',
     authors: Array.isArray(doc.author_name) ? doc.author_name : [],
     year: doc.first_publish_year ?? null,
-    coverId,
     coverUrl: coverId ? `${COVER_URL}/${coverId}-M.jpg` : null,
   };
 }
@@ -54,12 +53,10 @@ export function writeDefaultBooksCache(books) {
 async function fetchSearchJson(url, signal) {
   let lastError;
 
-  // Retry a few times if the API request fails
   for (let attempt = 0; attempt < 3; attempt += 1) {
     try {
       const response = await fetch(url, { signal });
 
-      // Open Library returns 422 when the query is too short
       if (response.status === 422) {
         throw new Error('Query too short');
       }
@@ -85,10 +82,10 @@ async function fetchSearchJson(url, signal) {
   throw lastError ?? new Error('Network error');
 }
 
-export async function searchBooks(query, signal, limit = PAGE_SIZE) {
+export async function searchBooks(query, signal) {
   const url =
     `${SEARCH_URL}?q=${encodeURIComponent(query)}` +
-    `&limit=${limit}&fields=${SEARCH_FIELDS}`;
+    `&limit=${PAGE_SIZE}&fields=${SEARCH_FIELDS}`;
   const data = await fetchSearchJson(url, signal);
   const docs = Array.isArray(data.docs) ? data.docs : [];
 
@@ -96,7 +93,6 @@ export async function searchBooks(query, signal, limit = PAGE_SIZE) {
 }
 
 export async function fetchDefaultBooks(signal) {
-  // One subject search fills the start catalogue without hardcoded titles
   const url =
     `${SEARCH_URL}?subject=${encodeURIComponent(DEFAULT_SUBJECT)}` +
     `&limit=${PAGE_SIZE}&fields=${SEARCH_FIELDS}`;
